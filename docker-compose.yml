@@ -38,6 +38,10 @@ services:
       Cookies__Secure: ${COOKIES_SECURE:-false}
       # Convenient for one instance. With several replicas, run migrations as a separate step instead.
       Database__MigrateOnStartup: 'true'
+      Ai__Provider: ${AI_PROVIDER:-None}
+      Ai__Endpoint: ${AI_ENDPOINT:-}
+      Ai__Model: ${AI_MODEL:-}
+      Ai__ApiKey: ${AI_API_KEY:-}
       # Only the web container can reach the API, so trusting Docker's private ranges for X-Forwarded-* is safe.
       Security__TrustedProxyNetworks__0: 172.16.0.0/12
       Security__TrustedProxyNetworks__1: 192.168.0.0/16

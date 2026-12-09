@@ -1,8 +1,9 @@
 import { useState, type ReactNode, type RefObject } from 'react';
-import { ArrowLeft, Clock, FlaskConical, Sparkles } from 'lucide-react';
+import { ArrowLeft, Clock, FlaskConical } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { ButtonLink } from '@/components/ui/Button';
 import { Panel } from '@/components/ui/Panel';
+import { AiReviewPanel } from '@/features/ai/AiReviewPanel';
 import { findScenario } from '@/features/demo/scenarios';
 import { formatDateTime } from '@/lib/format';
 import { CONTENT_TYPE_META, type AnalysisResult } from '../engine';
@@ -111,16 +112,7 @@ export function ResultView({ result, title, backTo, backLabel, badges, banner, h
           <Panel title={`Links found (${result.urls.length})`}>
             <LinkReports reports={result.urls} />
           </Panel>
-          <Panel
-            title="AI analysis summary"
-            actions={<Badge icon={<Sparkles className="size-3" aria-hidden="true" />}>Not connected</Badge>}
-          >
-            <p className="text-[13px] leading-relaxed text-muted">
-              AI review is not part of this version, so no summary is shown. Everything on this page comes from the rule
-              engine, and every point can be traced to a rule above. When AI review is added, it will appear here as a
-              separate, labelled opinion.
-            </p>
-          </Panel>
+          <AiReviewPanel result={result} />
         </div>
       </div>
     </div>

@@ -52,6 +52,19 @@ you are signed in with history on.
    (the build also needs `shared/`). Build settings come from `vercel.json`; no environment variables are needed.
 3. Deploy. Copy the production URL into Render's `Security__AllowedOrigins__0` if you have not yet.
 
+## Optional: turn on AI review
+
+AI review is off by default. To enable it on Render, add these environment variables to the `trustguard-api` service (Environment tab) and save:
+
+| Variable | Azure OpenAI | OpenAI-compatible |
+|---|---|---|
+| `Ai__Provider` | `AzureOpenAi` | `OpenAiCompatible` |
+| `Ai__Endpoint` | `https://YOUR-RESOURCE.openai.azure.com` | base URL including `/v1` |
+| `Ai__Model` | the deployment name | the model id |
+| `Ai__ApiKey` | the resource key | the provider key (optional for a local server) |
+
+The API refuses to start on a half-configured provider, so a typo shows up in the logs at deploy time rather than on a user's first click. Each account has 20 reviews per hour (`Security__ReviewsPerHour`). Check the first real answer by hand.
+
 ## Things to know
 
 - **Origin check.** The API rejects state-changing requests whose `Origin` is not its own host or in
