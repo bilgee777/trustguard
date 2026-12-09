@@ -172,7 +172,9 @@ The containers are production-shaped: health endpoints (`/api/health/live`, `/ap
 - **Free hosting:** web on **Vercel**, API on **Render** (Docker), database on **Neon**. Vercel proxies `/api/*` to Render so cookies stay first-party. Step by step in [docs/deployment.md](docs/deployment.md).
 - **Planned target:** Azure Container Apps with Azure Database for PostgreSQL and secrets in Key Vault (phase 4).
 
-> These deployment files are written and the pieces are tested locally, but the live Vercel and Render deployment has not been run yet. Behind any TLS-terminating proxy, set `COOKIES_SECURE=true` and configure the trusted proxy networks so rate limits see real client addresses.
+> Deployed and verified end to end: sign-up, sign-in and history work through the Vercel proxy against the Render API and Neon. The free Render plan sleeps after 15 minutes without traffic, so the first request after a pause takes 30 to 60 seconds, and sign-in takes a few seconds because password hashing (PBKDF2, 210,000 iterations) is deliberately expensive on a small CPU.
+
+Behind any TLS-terminating proxy, set `COOKIES_SECURE=true` and configure the trusted proxy networks so rate limits see real client addresses.
 
 ## Roadmap
 
