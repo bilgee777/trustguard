@@ -4,7 +4,10 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "ocr:assets": "node scripts/copy-ocr-assets.mjs",
+    "predev": "npm run ocr:assets",
     "dev": "vite",
+    "prebuild": "npm run ocr:assets",
     "build": "tsc -b && vite build",
     "vercel:csp": "node scripts/vercel-csp.mjs",
     "lint": "eslint .",
@@ -27,12 +30,15 @@
     "react-dom": "^19.3.1",
     "react-router": "^8.5.2",
     "tailwindcss": "^4.3.5",
+    "tesseract.js": "^7.0.0",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
     "@eslint/js": "^9.39.5",
     "@playwright/test": "^1.63.0",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@tesseract.js-data/tur": "^1.0.0",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.13",

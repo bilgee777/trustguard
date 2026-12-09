@@ -7,6 +7,9 @@ test-results/
 .DS_Store
 *.tsbuildinfo
 
+# Text recognition files copied from npm packages by web/scripts/copy-ocr-assets.mjs
+web/public/ocr/
+
 # Secrets
 .env
 .env.*

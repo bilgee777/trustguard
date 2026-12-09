@@ -1,4 +1,4 @@
-import { useId, useState, type SubmitEvent, type KeyboardEvent } from 'react';
+import { useId, useState, type SubmitEvent, type KeyboardEvent, type ClipboardEvent } from 'react';
 import { Eraser, FlaskConical, ScanSearch } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -6,6 +6,9 @@ import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Spinner } from '@/components/ui/Spinner';
 import { cn } from '@/lib/cn';
 import { DEMO_SCENARIOS, findScenario } from '@/features/demo/scenarios';
+import { ACCEPTED_IMAGE_TYPES, type OcrLanguage } from '@/features/ocr/ocrService';
+import { ScreenshotImport } from '@/features/ocr/ScreenshotImport';
+import { useOcr } from '@/features/ocr/useOcr';
 import { ValidationError, validateAnalyzeRequest } from '../api/analysisService';
 import { CONTENT_TYPES, CONTENT_TYPE_META, MAX_INPUT_LENGTH, type ContentType } from '../engine';
 import { useAnalyze } from '../hooks/useAnalyze';
@@ -19,6 +22,8 @@ export function AnalyzerForm() {
   const resetDraft = useAnalysisStore((s) => s.resetDraft);
   const analyzeMutation = useAnalyze();
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [ocrLanguage, setOcrLanguage] = useState<OcrLanguage>('eng+tur');
+  const ocr = useOcr();
   const textareaId = useId();
   const errorId = useId();
   const hintId = useId();
@@ -51,6 +56,29 @@ export function AnalyzerForm() {
     if (!scenario) return;
     setValidationError(null);
     setDraft({ contentType: scenario.contentType, text: scenario.text, sampleId: scenario.id });
+  };
+
+  const importImage = (file: File) => {
+    setValidationError(null);
+    ocr.run(
+      { file, language: ocrLanguage },
+      {
+        onSuccess: ({ text }) => {
+          // Add to what is already there instead of replacing it, so nothing the user typed is lost.
+          const existing = useAnalysisStore.getState().draft.text.trim();
+          setDraft({ text: (existing ? `${existing}\n\n${text}` : text).slice(0, MAX_INPUT_LENGTH), sampleId: null });
+        },
+      },
+    );
+  };
+
+  const onPaste = (event: ClipboardEvent<HTMLTextAreaElement>) => {
+    const image = Array.from(event.clipboardData.files).find((file) =>
+      (ACCEPTED_IMAGE_TYPES as readonly string[]).includes(file.type),
+    );
+    if (!image) return; // Ordinary text pastes as usual.
+    event.preventDefault();
+    importImage(image);
   };
 
   const length = draft.text.length;
@@ -98,6 +126,7 @@ export function AnalyzerForm() {
               if (validationError) setValidationError(null);
             }}
             onKeyDown={onKeyDown}
+            onPaste={onPaste}
             placeholder={CONTENT_TYPE_META[draft.contentType].placeholder}
             rows={draft.contentType === 'url' ? 3 : 9}
             maxLength={MAX_INPUT_LENGTH}
@@ -144,12 +173,26 @@ export function AnalyzerForm() {
             icon={<Eraser className="size-4" aria-hidden="true" />}
             onClick={() => {
               resetDraft();
+              ocr.reset();
               setValidationError(null);
             }}
           >
             Clear
           </Button>
         )}
+      </div>
+
+      <div className="border-t border-line pt-4">
+        <ScreenshotImport
+          language={ocrLanguage}
+          onLanguageChange={setOcrLanguage}
+          onFile={importImage}
+          onCancel={ocr.cancel}
+          pending={ocr.isPending}
+          progress={ocr.progress}
+          result={ocr.result}
+          error={ocr.error}
+        />
       </div>
 
       <div className="border-t border-line pt-4">

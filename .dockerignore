@@ -16,3 +16,5 @@ db
 *.md
 web/e2e
 api/tests
+# Rebuilt inside the image from node_modules by the prebuild step
+web/public/ocr
