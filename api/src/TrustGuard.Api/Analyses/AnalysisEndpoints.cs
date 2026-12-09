@@ -14,17 +14,7 @@ public static class AnalysisEndpoints
         group.MapPost("/analyses", async (AnalyzeRequest request, ClaimsPrincipal principal, [FromServices] HistoryRecorder recorder, CancellationToken ct) =>
             {
                 var text = request.Text;
-                if (string.IsNullOrWhiteSpace(text))
-                {
-                    return Results.ValidationProblem(new Dictionary<string, string[]> { ["text"] = ["Paste the message you want to check."] });
-                }
-                if (request.ContentType == ContentType.Url && text.Trim().Any(char.IsWhiteSpace))
-                {
-                    return Results.ValidationProblem(new Dictionary<string, string[]>
-                    {
-                        ["text"] = ["Enter a single link without spaces. To check a whole message, choose another content type."],
-                    });
-                }
+                if (AnalysisInputRules.Validate(request.ContentType, text) is { } errors) return Results.ValidationProblem(errors);
 
                 var result = RiskEngine.Analyze(new AnalysisInput(request.ContentType!.Value, text));
 

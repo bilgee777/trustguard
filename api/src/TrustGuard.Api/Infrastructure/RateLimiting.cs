@@ -46,6 +46,21 @@ public static class RateLimiting
                     : RateLimitPartition.GetTokenBucketLimiter($"ip:{ClientKey(context)}", _ => Bucket(security.AnonymousAnalysesPerMinute));
             });
 
+            // AI reviews are metered by the provider, so they get their own small hourly budget per account.
+            options.AddPolicy("review", context =>
+            {
+                var userId = context.User.GetUserId();
+                var key = userId is { } id ? $"review-user:{id}" : $"review-ip:{ClientKey(context)}";
+                return RateLimitPartition.GetTokenBucketLimiter(key, _ => new TokenBucketRateLimiterOptions
+                {
+                    TokenLimit = security.ReviewsPerHour,
+                    TokensPerPeriod = security.ReviewsPerHour,
+                    ReplenishmentPeriod = TimeSpan.FromHours(1),
+                    QueueLimit = 0,
+                    AutoReplenishment = true,
+                });
+            });
+
             options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
                 RateLimitPartition.GetTokenBucketLimiter($"global:{ClientKey(context)}", _ => Bucket(600)));
         });
