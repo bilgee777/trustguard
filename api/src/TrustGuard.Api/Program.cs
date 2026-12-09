@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using TrustGuard.Api.Ai;
 using TrustGuard.Api.Analyses;
 using TrustGuard.Api.Auth;
 using TrustGuard.Api.Data;
@@ -33,6 +34,9 @@ builder.Services.AddOptions<CookieSettings>().BindConfiguration(CookieSettings.S
 builder.Services.AddOptions<SecurityOptions>().BindConfiguration(SecurityOptions.SectionName).ValidateDataAnnotations().ValidateOnStart();
 builder.Services.AddOptions<DatabaseOptions>().BindConfiguration(DatabaseOptions.SectionName);
 
+builder.Services.AddOptions<AiOptions>().BindConfiguration(AiOptions.SectionName).ValidateDataAnnotations().ValidateOnStart();
+builder.Services.AddSingleton<IValidateOptions<AiOptions>, AiOptionsValidator>();
+
 var security = builder.Configuration.GetSection(SecurityOptions.SectionName).Get<SecurityOptions>() ?? new SecurityOptions();
 
 // ---- data ------------------------------------------------------------------------------------------
@@ -47,6 +51,15 @@ builder.Services.AddSingleton<TokenService>();
 builder.Services.AddSingleton<AuthCookies>();
 builder.Services.AddScoped<SessionService>();
 builder.Services.AddScoped<HistoryRecorder>();
+// AI review is off unless a provider is configured. The endpoint only knows IAiReviewer.
+if ((builder.Configuration.GetSection(AiOptions.SectionName).Get<AiOptions>() ?? new AiOptions()).Provider == AiProvider.None)
+{
+    builder.Services.AddSingleton<IAiReviewer, DisabledAiReviewer>();
+}
+else
+{
+    builder.Services.AddHttpClient<IAiReviewer, ChatCompletionsReviewer>(client => client.MaxResponseContentBufferSize = 256 * 1024);
+}
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ClaimsPrincipalAccessor>();
 
@@ -138,6 +151,7 @@ app.MapOpenApi("/api/openapi.json");
 app.MapHealthEndpoints();
 app.MapAuthEndpoints();
 app.MapAnalysisEndpoints();
+app.MapAiEndpoints();
 app.MapHistoryEndpoints();
 app.MapSettingsEndpoints();
 

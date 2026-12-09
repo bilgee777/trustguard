@@ -53,6 +53,10 @@ public sealed class SecurityOptions
     [Range(1, 100_000)]
     public int AuthenticatedAnalysesPerMinute { get; init; } = 120;
 
+    /// <summary>AI reviews cost money per call, so each account gets a small hourly budget.</summary>
+    [Range(1, 10_000)]
+    public int ReviewsPerHour { get; init; } = 20;
+
     [Range(1, 100_000)]
     public int AuthAttemptsPerMinute { get; init; } = 10;
 

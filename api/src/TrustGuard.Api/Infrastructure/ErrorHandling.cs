@@ -20,6 +20,12 @@ public sealed class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger, IPr
             problem = new ProblemDetails { Status = badRequest.StatusCode, Title = "Invalid request", Detail = "The request is malformed or is missing a required value." };
             problem.Extensions["code"] = "invalid_request";
         }
+        else if (exception is Ai.AiReviewException ai)
+        {
+            // The message is written for users; provider details were logged where the failure happened.
+            problem = new ProblemDetails { Status = ai.Code == "ai_timeout" ? 504 : 502, Title = "AI review failed", Detail = ai.Message };
+            problem.Extensions["code"] = ai.Code;
+        }
         else if (exception is RegexMatchTimeoutException)
         {
             logger.LogWarning("Analysis aborted: a pattern exceeded its time budget");
