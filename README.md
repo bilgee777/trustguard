@@ -18,7 +18,7 @@ TrustGuard checks suspicious messages and links (SMS, email, WhatsApp, job offer
 Most scam checkers return a number from a black box. TrustGuard is built on three ideas:
 
 1. **Explainable over impressive.** Every point in a score traces back to a named rule, and the points add up exactly to the total.
-2. **Hybrid, not AI-only.** A deterministic rule engine gives a reproducible baseline that cannot be prompt-injected. AI review (phase 3) will be a separate, labelled opinion on top.
+2. **Hybrid, not AI-only.** A deterministic rule engine gives a reproducible baseline that cannot be prompt-injected. AI review is an optional, separate, labelled opinion on top that sees only masked text and never changes the score.
 3. **Private by architecture.** By default the message is analyzed **in your browser** and never sent anywhere. It reaches the server only if you sign in *and* turn history on, and personal data is masked before anything is stored.
 
 ## Features
@@ -90,7 +90,8 @@ More: **[docs/architecture.md](docs/architecture.md)** (decisions and trade-offs
 | Testing | Vitest and Testing Library, xUnit with Testcontainers (real PostgreSQL), Playwright and axe-core |
 | Quality | ESLint (`strictTypeChecked`, react-hooks, jsx-a11y), Prettier, .NET analyzers as errors, CodeQL |
 | Delivery | Docker (nginx, .NET runtime), Docker Compose, GitHub Actions |
-| Planned | Azure OpenAI behind a provider-independent interface, OCR, Azure Container Apps |
+| AI review (optional) | Azure OpenAI or any OpenAI-compatible server behind a provider-independent interface |
+| Planned | OCR, Azure Container Apps |
 
 ## Getting started
 
@@ -142,6 +143,9 @@ Open http://localhost:5173. Vite forwards `/api` to the API on port 5149 (overri
 | `Security__TrustedProxyNetworks__N` | CIDR ranges whose `X-Forwarded-*` headers are trusted | none |
 | `Security__AuthAttemptsPerMinute` | Sign-in and sign-up attempts per client per minute | `10` |
 | `Security__AnonymousAnalysesPerMinute` / `AuthenticatedAnalysesPerMinute` | Analysis rate limits | `30` / `120` |
+| `Ai__Provider` | `None` (default), `AzureOpenAi` or `OpenAiCompatible`. Anything but `None` also needs `Ai__Endpoint`, `Ai__Model` and, for Azure, `Ai__ApiKey` | `None` |
+| `Ai__ApiVersion` / `Ai__TimeoutSeconds` | Azure API version / provider timeout | `2024-10-21` / `30` |
+| `Security__ReviewsPerHour` | AI reviews per account per hour | `20` |
 | `API_URL` (web dev server) | Where `/api` is proxied | `http://localhost:5149` |
 
 Secrets are never committed: use user-secrets locally, `.env` for Compose (git-ignored), and a secret store such as Azure Key Vault in production.
@@ -180,7 +184,7 @@ Behind any TLS-terminating proxy, set `COOKIES_SECURE=true` and configure the tr
 
 - [x] **Phase 1:** React app, deterministic risk engine, URL Inspector, interactive demo, tests, CI
 - [x] **Phase 2:** ASP.NET Core API, C# engine with exact parity, PostgreSQL, accounts, opt-in history with masking, rate limiting, Docker Compose, full CI
-- [ ] **Phase 3:** Provider-independent AI review (Azure OpenAI adapter) on masked text, screenshot OCR, security dashboard
+- [ ] **Phase 3:** ~~Provider-independent AI review on masked text~~ (done), screenshot OCR, security dashboard
 - [ ] **Phase 4:** Azure deployment (Container Apps and managed PostgreSQL), CD pipeline, monitoring
 
 ## Known limitations

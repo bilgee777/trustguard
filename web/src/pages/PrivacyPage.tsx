@@ -113,10 +113,17 @@ export function PrivacyPage() {
           </p>
         </Section>
 
-        <Section title="Not part of this version">
+        <Section title="AI review (optional)">
           <p>
-            AI review is not connected, so no message is ever sent to an AI model. When it is added, masked text will be
-            used and the AI&apos;s answer will appear as a separate, labelled opinion next to the rule-based result.
+            AI review is off unless the server you use has an AI service configured. When it is, it runs only if you are
+            signed in and click the button, never automatically. The message is masked on the server first (emails,
+            phone and card numbers, IBANs, ID numbers, one-time codes), and the masked copy is what the AI service
+            receives. You can open &quot;What was sent to the AI&quot; to see exactly that text. Nothing is stored or
+            logged, and the answer appears as a separate, labelled opinion that never changes the rule-based score.
+          </p>
+          <p>
+            An AI service is a third party. Do not use AI review for a message you are not comfortable sharing in its
+            masked form.
           </p>
         </Section>
       </div>

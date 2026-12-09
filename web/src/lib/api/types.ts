@@ -55,3 +55,19 @@ export interface HistoryQuery {
   sort: 'newest' | 'oldest' | 'score';
   page: number;
 }
+
+export type AiVerdict = 'likely_scam' | 'suspicious' | 'likely_legitimate' | 'unclear';
+
+/** A second opinion from an AI service. It never changes the rule-based score. */
+export interface AiReview {
+  verdict: AiVerdict;
+  summary: string;
+  additionalSigns: string[];
+  advice: string;
+}
+
+export interface AiReviewResponse {
+  review: AiReview;
+  /** Exactly what left the server: the message with personal data masked. */
+  sentText: string;
+}

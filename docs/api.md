@@ -28,6 +28,8 @@ Non-browser clients can send the access token as `Authorization: Bearer <token>`
 | POST | `/api/auth/logout` | none | Revokes the session family and clears cookies (204). |
 | GET | `/api/auth/me` | required | The signed-in user and their settings. |
 | POST | `/api/analyses` | optional | `{ contentType, text }`. Returns `{ result, saved, historyId }`. Saved only for a signed-in user whose history is on. |
+| GET | `/api/ai/status` | no | `{ available }`: whether an AI provider is configured on this server. |
+| POST | `/api/analyses/review` | required | `{ contentType, text }`. Masks the text on the server, asks the AI provider for a second opinion and returns `{ review: { verdict, summary, additionalSigns, advice }, sentText }`. Nothing is stored. Separate hourly budget per account (`Security__ReviewsPerHour`, default 20). Errors: `ai_unavailable` (503), `ai_failed`, `ai_unreachable`, `ai_invalid_output` (502), `ai_timeout` (504). |
 | POST | `/api/url-inspections` | optional | `{ url }`. Structural report. The link is never fetched. |
 | GET | `/api/history` | required | List with filters: `level` (repeatable), `from`, `to` (dates), `q`, `sort` (`newest`, `oldest`, `score`), `page`, `pageSize` (max 50). |
 | GET | `/api/history/{id}` | required | One saved analysis with its masked text and full result, when stored. |
