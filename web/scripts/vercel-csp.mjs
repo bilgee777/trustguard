@@ -11,7 +11,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const configPath = new URL('../../vercel.json', import.meta.url);
 const html = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
-const script = /<script>([\s\S]*?)<\/script>/.exec(html);
+const script = /<script>([\s\S]*?)<\/script\b[^>]*>/i.exec(html);
 if (!script) {
   console.error('No inline <script> found in dist/index.html. Run `npm run build` first.');
   process.exit(1);
