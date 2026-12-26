@@ -9,7 +9,7 @@ if (!file) {
   process.exit(1);
 }
 const html = readFileSync(file, 'utf8');
-const match = /<script>([\s\S]*?)<\/script>/.exec(html);
+const match = /<script>([\s\S]*?)<\/script\b[^>]*>/i.exec(html);
 if (!match) {
   console.error('No inline <script> found');
   process.exit(1);

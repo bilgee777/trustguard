@@ -34,7 +34,7 @@ public sealed class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger, IPr
         }
         else
         {
-            logger.LogError(exception, "Unhandled exception for {Method} {Path}", context.Request.Method, context.Request.Path);
+            logger.LogError(exception, "Unhandled exception for {Method} {Path}", SingleLine(context.Request.Method), SingleLine(context.Request.Path.Value));
             problem = new ProblemDetails { Status = 500, Title = "Something went wrong", Detail = "The request could not be completed. Try again, and contact support with the trace id if it keeps failing." };
             problem.Extensions["code"] = "internal_error";
         }
@@ -42,6 +42,10 @@ public sealed class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger, IPr
         context.Response.StatusCode = problem.Status!.Value;
         return await problems.TryWriteAsync(new ProblemDetailsContext { HttpContext = context, ProblemDetails = problem, Exception = null });
     }
+
+    /// <summary>Strips line breaks so a crafted request cannot forge extra log entries.</summary>
+    private static string SingleLine(string? value) =>
+        (value ?? "").Replace("\r", "", StringComparison.Ordinal).Replace("\n", "", StringComparison.Ordinal);
 
     public static void Customize(ProblemDetailsContext context)
     {
